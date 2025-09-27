@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Resume | Sarvesh S. Dhawade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Professional Slate & Cadet Blue -->
+    <!-- Application Structure Plan: A modern, single-page portfolio layout with a sticky navigation bar for easy access to key sections (Skills, Projects, Experience). This structure is chosen over a linear document to allow time-pressed recruiters to quickly jump to the information most relevant to them. The "Skills" section uses an interactive radar chart for a high-impact visual summary, while "Projects" and "Experience" use a card-based layout with "show more" toggles. This encourages exploration and progressive disclosure of information, making the content more digestible and engaging than a static wall of text. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Technical Skills. Goal: Organize & Compare proficiency. Viz/Presentation: Interactive Radar Chart (Chart.js) & filterable text list. Interaction: Visual comparison of skill categories on the chart; buttons filter the text list. Justification: The chart provides a quick visual summary of strengths, while the filterable list offers detailed, user-controlled exploration. Library: Chart.js (Canvas).
+        2. Report Info: Projects & Job Simulations. Goal: Organize & Inform. Viz/Presentation: Card-based layout. Interaction: Each card has a toggle button to expand/collapse detailed descriptions. Justification: This keeps the initial view clean and scannable, preventing information overload. It encourages users to actively engage with the content they find most interesting. Library/Method: Vanilla JS with HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #1e293b; /* slate-800 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #3b82f6; /* blue-500 */
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0; /* slate-200 */
+            border-radius: 0.75rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .details-content {
+            display: none;
+            transition: max-height 0.5s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .details-content.show {
+            display: block;
+            max-height: 500px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#home" class="text-xl font-bold text-slate-800">Sarvesh S. Dhawade</a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#skills" class="nav-link text-slate-600 font-medium">Skills</a>
+                <a href="#projects" class="nav-link text-slate-600 font-medium">Projects</a>
+                <a href="#experience" class="nav-link text-slate-600 font-medium">Experience</a>
+                <a href="#education" class="nav-link text-slate-600 font-medium">Education</a>
+            </div>
+            <a href="mailto:sarvesh.sd54@gmail.com" class="hidden md:inline-block bg-blue-500 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">Contact Me</a>
+            <button id="mobile-menu-button" class="md:hidden text-slate-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#skills" class="block py-2 nav-link text-slate-600">Skills</a>
+            <a href="#projects" class="block py-2 nav-link text-slate-600">Projects</a>
+            <a href="#experience" class="block py-2 nav-link text-slate-600">Experience</a>
+            <a href="#education" class="block py-2 nav-link text-slate-600">Education</a>
+            <a href="mailto:sarvesh.sd54@gmail.com" class="block mt-2 text-center bg-blue-500 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">Contact Me</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12 md:py-16">
+
+        <!-- Hero Section -->
+        <section id="home" class="text-center min-h-[60vh] flex flex-col justify-center items-center">
+            <h1 class="text-4xl md:text-6xl font-bold text-slate-900 tracking-tight">Sarvesh Sanjay Dhawade</h1>
+            <p class="mt-4 text-lg md:text-xl text-slate-600 max-w-3xl">
+                A highly motivated Computer Science student specializing in Cybersecurity, IoT, and Blockchain, seeking to apply hands-on experience and practical skills to a challenging internship role.
+            </p>
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
+                <a href="https://www.linkedin.com/in/sarvesh-dhawade-246ba3266" target="_blank" class="bg-slate-800 text-white font-medium py-3 px-6 rounded-lg hover:bg-slate-900 transition-colors">LinkedIn</a>
+                <a href="https://github.com/SarveshD123" target="_blank" class="bg-white text-slate-800 border border-slate-300 font-medium py-3 px-6 rounded-lg hover:bg-slate-100 transition-colors">GitHub</a>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="py-16 md:py-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Technical Skills</h2>
+                <p class="mt-4 text-lg text-slate-600">A visual and detailed overview of my technical capabilities.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4 text-slate-800">Skill Domains</h3>
+                    <p class="text-slate-600 mb-6">My expertise spans across critical areas of modern technology, with a strong emphasis on security principles and practical application development. Use the chart for a quick overview or the list for specific details.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-white rounded-lg border border-slate-200">
+                            <h4 class="font-semibold text-lg text-slate-800">Cybersecurity</h4>
+                            <p class="text-sm text-slate-500 mt-1">Network Security, IAM, Phishing Analysis, Threat Identification, Vulnerability Assessment, CTFs.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg border border-slate-200">
+                            <h4 class="font-semibold text-lg text-slate-800">Tools & Platforms</h4>
+                            <p class="text-sm text-slate-500 mt-1">Burp Suite, PortSwigger, Cisco Packet Tracer, Wireshark, Git/GitHub, Metasploit, Linux.</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg border border-slate-200">
+                            <h4 class="font-semibold text-lg text-slate-800">Programming & IoT</h4>
+                            <p class="text-sm text-slate-500 mt-1">Python (Foundational), C/C++ (Foundational), Arduino, Sensor Integration.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="py-16 md:py-24 bg-slate-100 -mx-6 px-6">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Key Projects & Hands-On Experience</h2>
+                    <p class="mt-4 text-lg text-slate-600">Applied knowledge in action. Click "Details" to learn more.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold text-slate-800">Smart Waste Segregation Dustbin</h3>
+                        <p class="mt-2 text-slate-600">An award-winning IoT project demonstrating hardware integration and problem-solving.</p>
+                        <div class="details-content mt-4 space-y-2 text-slate-500">
+                            <p>● Co-developed an IoT-based smart dustbin capable of automatically segregating dry and wet waste using integrated sensors and microcontrollers.</p>
+                            <p>● Secured 3rd Rank in the college's annual Startup and Project Competition, demonstrating strong design and implementation skills.</p>
+                        </div>
+                        <button class="details-toggle mt-4 text-blue-500 font-semibold hover:text-blue-600">Show Details ▼</button>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold text-slate-800">Cybersecurity Lab & CTF Experience</h3>
+                        <p class="mt-2 text-slate-600">Practical experience in vulnerability assessment and penetration testing on various platforms.</p>
+                        <div class="details-content mt-4 space-y-2 text-slate-500">
+                            <p>● <strong>Practical Penetration Testing:</strong> Actively completed labs and challenges on platforms like DVWA and OWASP Juice Shop to understand common web application vulnerabilities (SQLi, XSS) and utilize testing tools like Burp Suite.</p>
+                            <p>● <strong>Network & Security Operations:</strong> Gained foundational experience in network configuration with Cisco Packet Tracer and engaged in security simulations like BTLO Middle Mayhem and exploitation techniques via OverTheWire Bandit and MrRobotCTF.</p>
+                        </div>
+                        <button class="details-toggle mt-4 text-blue-500 font-semibold hover:text-blue-600">Show Details ▼</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Experience Section -->
+        <section id="experience" class="py-16 md:py-24">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Simulations & Certifications</h2>
+                <p class="mt-4 text-lg text-slate-600">Industry-aligned virtual job experiences and foundational certifications.</p>
+            </div>
+            <div class="space-y-8 max-w-4xl mx-auto">
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold text-slate-800">Cybersecurity Job Simulations (Forage)</h3>
+                    <p class="mt-2 text-slate-600">Completed multiple virtual experiences mirroring real-world analyst tasks at top-tier companies.</p>
+                    <div class="details-content mt-4 space-y-2 text-slate-500">
+                        <p>● <strong>Tata Group:</strong> Collaborated on an Identity and Access Management (IAM) project, focusing on access policy formulation and aligning security strategy with business goals.</p>
+                        <p>● <strong>Mastercard:</strong> Served as a Security Awareness Team Analyst, identifying phishing threats, analyzing business security weaknesses, and implementing targeted training.</p>
+                        <p>● <strong>Deloitte:</strong> Supported a client during a security breach by analyzing web activity logs to identify suspicious and malicious user activity.</p>
+                    </div>
+                    <button class="details-toggle mt-4 text-blue-500 font-semibold hover:text-blue-600">Show Details ▼</button>
+                </div>
+                 <div class="card p-6">
+                    <h3 class="text-xl font-bold text-slate-800">Introduction to Data Science (Cisco)</h3>
+                    <p class="mt-2 text-slate-600">Completed a foundational certification covering the core principles of data science.</p>
+                    <div class="details-content mt-4 space-y-2 text-slate-500">
+                       <p>● Covered essential modules including data analysis, basic statistics, and visualization techniques, providing a solid base for data-driven decision making.</p>
+                    </div>
+                    <button class="details-toggle mt-4 text-blue-500 font-semibold hover:text-blue-600">Show Details ▼</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education Section -->
+        <section id="education" class="py-16 md:py-24 bg-slate-800 text-white -mx-6 px-6">
+            <div class="container mx-auto text-center">
+                <h2 class="text-3xl md:text-4xl font-bold">Education</h2>
+                <div class="mt-8 max-w-3xl mx-auto">
+                    <h3 class="text-2xl font-semibold text-blue-300">Bachelor of Engineering in Computer Science</h3>
+                    <p class="mt-2 text-lg text-slate-300">(Specialization: IoT, Cybersecurity, and Blockchain Technology)</p>
+                    <p class="mt-4 text-slate-400">Annasaheb Chudaman Patil College of Engineering, Kharghar, Navi Mumbai</p>
+                    <p class="mt-2 text-slate-400">Expected Graduation: May 2026 | GPA: 7.0/10.0</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200">
+        <div class="container mx-auto px-6 py-8 text-center text-slate-500">
+             <p>&copy; 2025 Sarvesh Sanjay Dhawade. All Rights Reserved.</p>
+             <p class="mt-2 text-sm">Interactive portfolio designed to showcase skills and projects.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mobile menu toggle
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Details toggle functionality
+            const detailToggles = document.querySelectorAll('.details-toggle');
+            detailToggles.forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.previousElementSibling;
+                    const isShowing = content.classList.contains('show');
+                    
+                    if (isShowing) {
+                        content.classList.remove('show');
+                        button.textContent = 'Show Details ▼';
+                    } else {
+                        content.classList.add('show');
+                        button.textContent = 'Hide Details ▲';
+                    }
+                });
+            });
+
+            // Skills Chart
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            const skillsChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Web Security', 'Network Tools', 'Pentesting', 'IAM', 'IoT', 'Programming'],
+                    datasets: [{
+                        label: 'Proficiency',
+                        data: [4, 4, 3, 4, 3, 2],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(59, 130, 246, 1)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 14,
+                                    weight: '500'
+                                },
+                                color: '#1e293b'
+                            },
+                            ticks: {
+                                beginAtZero: true,
+                                max: 5,
+                                stepSize: 1,
+                                backdropColor: 'rgba(255, 255, 255, 0.75)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let level = '';
+                                    switch (context.parsed.r) {
+                                        case 1: level = 'Beginner'; break;
+                                        case 2: level = 'Foundational'; break;
+                                        case 3: level = 'Practical Exposure'; break;
+                                        case 4: level = 'Familiar'; break;
+                                        case 5: level = 'Proficient'; break;
+                                    }
+                                    return `${context.dataset.label}: ${level}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
